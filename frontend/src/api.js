@@ -4,7 +4,11 @@ import axios from 'axios';
 export const api = axios.create({ baseURL: '/api', withCredentials: true });
 
 export function createReaderApi(token) {
-  return axios.create({ baseURL: '/api', headers: { 'X-Classroom-Link': token }, withXSRFToken: false });
+  return axios.create({
+    baseURL: '/api',
+    headers: { 'X-Classroom-Link': token },
+    withXSRFToken: false
+  });
 }
 
 export async function initCsrf() {

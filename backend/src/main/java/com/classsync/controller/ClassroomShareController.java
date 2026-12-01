@@ -19,7 +19,9 @@ public class ClassroomShareController {
     }
 
     public record ShareLink(String token) {}
+
     public record Classroom(String name) {}
+
     public record RenameInput(@NotBlank @Size(max = 120) String name) {}
 
     @GetMapping("/api/classroom")

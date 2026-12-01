@@ -21,17 +21,31 @@ public class AnnouncementController {
     private final SubjectRepository subjects;
     private final UserRepository users;
 
-    public AnnouncementController(AnnouncementRepository announcements, SubjectRepository subjects, UserRepository users) {
+    public AnnouncementController(
+            AnnouncementRepository announcements,
+            SubjectRepository subjects,
+            UserRepository users) {
         this.announcements = announcements;
         this.subjects = subjects;
         this.users = users;
     }
 
-    public record Input(@NotBlank @Size(max = 180) String title, @NotBlank @Size(max = 10000) String content,
-                        Announcement.Priority priority, Long subjectId, Instant publishAt) {}
+    public record Input(
+            @NotBlank @Size(max = 180) String title,
+            @NotBlank @Size(max = 10000) String content,
+            Announcement.Priority priority,
+            Long subjectId,
+            Instant publishAt) {}
 
-    public record View(Long id, String title, String content, String priority, Long subjectId, String subject,
-                       Instant createdAt, Instant publishAt) {}
+    public record View(
+            Long id,
+            String title,
+            String content,
+            String priority,
+            Long subjectId,
+            String subject,
+            Instant createdAt,
+            Instant publishAt) {}
 
     @GetMapping("/api/announcements")
     public List<View> published() {
@@ -49,7 +63,8 @@ public class AnnouncementController {
     public View create(@Valid @RequestBody Input input, Authentication authentication) {
         var announcement = new Announcement();
         apply(announcement, input);
-        announcement.setCreatedBy(users.findByEmailIgnoreCase(authentication.getName()).orElseThrow());
+        announcement.setCreatedBy(
+                users.findByEmailIgnoreCase(authentication.getName()).orElseThrow());
         return view(announcements.save(announcement));
     }
 
@@ -57,7 +72,10 @@ public class AnnouncementController {
     @PreAuthorize("hasRole('CR')")
     @Transactional
     public View update(@PathVariable Long id, @Valid @RequestBody Input input) {
-        var announcement = announcements.findById(id).orElseThrow(() -> new NoSuchElementException("Announcement not found"));
+        var announcement =
+                announcements
+                        .findById(id)
+                        .orElseThrow(() -> new NoSuchElementException("Announcement not found"));
         apply(announcement, input);
         return view(announcements.save(announcement));
     }
@@ -71,16 +89,27 @@ public class AnnouncementController {
     private void apply(Announcement announcement, Input input) {
         announcement.setTitle(input.title().strip());
         announcement.setContent(input.content().strip());
-        announcement.setPriority(input.priority() == null ? Announcement.Priority.NORMAL : input.priority());
-        announcement.setSubject(input.subjectId() == null ? null : subjects.findById(input.subjectId())
-            .orElseThrow(() -> new NoSuchElementException("Subject not found")));
+        announcement.setPriority(
+                input.priority() == null ? Announcement.Priority.NORMAL : input.priority());
+        announcement.setSubject(
+                input.subjectId() == null
+                        ? null
+                        : subjects.findById(input.subjectId())
+                                .orElseThrow(
+                                        () -> new NoSuchElementException("Subject not found")));
         announcement.setPublishAt(input.publishAt());
     }
 
     private View view(Announcement announcement) {
         var subject = announcement.getSubject();
-        return new View(announcement.getId(), announcement.getTitle(), announcement.getContent(),
-            announcement.getPriority().name(), subject == null ? null : subject.getId(),
-            subject == null ? null : subject.getName(), announcement.getCreatedAt(), announcement.getPublishAt());
+        return new View(
+                announcement.getId(),
+                announcement.getTitle(),
+                announcement.getContent(),
+                announcement.getPriority().name(),
+                subject == null ? null : subject.getId(),
+                subject == null ? null : subject.getName(),
+                announcement.getCreatedAt(),
+                announcement.getPublishAt());
     }
 }

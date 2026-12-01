@@ -10,7 +10,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface AnnouncementRepository extends JpaRepository<Announcement, Long> {
     @EntityGraph(attributePaths = "subject")
-    @Query("""
+    @Query(
+            """
         select a from Announcement a
         where a.publishAt is null or a.publishAt <= :now
         order by coalesce(a.publishAt, a.createdAt) desc, a.id desc
